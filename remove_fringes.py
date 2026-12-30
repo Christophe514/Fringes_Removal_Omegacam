@@ -94,7 +94,8 @@ def remove_fringes(image_path: Path, fringe_map_path: Path, output_path: Path, b
 
             # Load control pairs from text file
             # Expected format per line: x_bright, y_bright, x_dark, y_dark
-            control_pairs, pair_count = get_control_pairs_from_header(fringe_header)
+            control_pairs, pair_total_count = get_control_pairs_from_header(fringe_header)
+            pair_count = pair_total_count
             ratios = []
             
             # Measure flux differences and calculate ratios for each control pair
@@ -141,7 +142,7 @@ def remove_fringes(image_path: Path, fringe_map_path: Path, output_path: Path, b
                     compression_type='RICE_1',
                     quantize_level=16.0,
                     )
-            hdu_out.header['HISTORY'] = f"Total control pairs evaluated: {pair_count}/16"
+            hdu_out.header['HISTORY'] = f"Total control pairs evaluated: {pair_count}/{pair_total_count}"
             hdu_out.header['HISTORY'] = f"Median box size used for flux measurement: {box_size}x{box_size}" if box_size > 1 else "No box averaging used for flux measurement"
             hdu_out.header['HISTORY'] = f"Defringed with scale factor: {scale_factor:.6f}"
             hdulist.append(hdu_out)

@@ -32,7 +32,6 @@ data/
   batches/
   defringed/
   evaluation/
-  plots/
 ```
 
 Typical input and output locations are:
@@ -48,6 +47,10 @@ Typical input and output locations are:
 
 `data_distribution.py` loads one or more ECSV files or folders and plots
 requested columns.
+
+Use `--feature` to choose which features to plot. Use `--fix` to add constraints
+that filter the rows before plotting. Multiple `--fix` conditions are combined
+with AND.
 
 List the available columns:
 
@@ -76,7 +79,6 @@ also supported, for example:
 1 < Airmass <= 2
 ```
 
-Repeat `--fix` to combine conditions with AND.
 
 The script can calculate these derived features:
 
@@ -118,8 +120,7 @@ Useful options:
 
 ## 2. Create a Metadata Batch
 
-`get_batch.py` loads metadata, applies filters, optionally samples one month
-at a time, and exports matching `DP.ID` values as ECSV.
+`get_batch.py` loads metadata, applies filters, optionally save specified number of samples per month, and exports matching observations as ECSV.
 
 ```powershell
 python get_batch.py `
@@ -177,6 +178,13 @@ Set `--box` to `1` for direct pixel values or to a positive odd value such as
 
 `evaluate_fringe_removal.py` compares residual contrast with the original
 fringe-map contrast for paired calibrated and defringed batches.
+
+The output summary contains three plots:
+
+- **Median contrast by CCD**: For each CCD extension, the top plot compares the median calibrated-frame contrast and median defringed residual contrast. The calibrated contrast is `D_calibrated(bright) - D_calibrated(dark)`, while the defringed residual contrast is `D_defringed(bright) - D_defringed(dark)`. This plot uses 25th-to-75th-percentile error bars for the median contrast across control pairs.
+- **Median defringed contrast**: The middle plot shows the median residual contrast for each CCD. It includes an RMS value for the median residual contrast across CCDs. Values near zero indicate good fringe removal. Error bars are 95% bootstrap confidence intervals: the lower and upper bounds are calculated by repeatedly resampling the control-pair contrasts for each CCD and taking percentile intervals of the resulting median estimates.
+- **Residual contrast versus fringe-map contrast**: The bottom plot compares each CCD's median fringe-map contrast `M(bright) - M(dark)` with its median defringed residual contrast `D(bright) - D(dark)`. Each label identifies the CCD extension and CCD ID. The fitted slope shows whether residual fringe contrast remains correlated with the original fringe-map contrast. The shaded confidence band is a 95% pointwise pairs-bootstrap confidence
+band for the fitted line. The method repeatedly resamples the paired CCD observations, fits an ordinary least-squares line for each resample, and shows the percentile interval of fitted values at each x-position. It represents uncertainty in the fitted relationship.
 
 ```powershell
 python evaluate_fringe_removal.py `
